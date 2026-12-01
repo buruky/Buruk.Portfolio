@@ -18,7 +18,7 @@ Astro (multi-page) with its ClientRouter, GSAP (ScrollTrigger, SplitText, DrawSV
 
 ## Product Purpose
 
-Buruk Yimesgen's personal portfolio. Buruk graduated in June 2026 from the University of Washington with a double major in Computer Science & Systems and Mathematics. It has two jobs:
+Buruk Yimesgen's personal portfolio. Buruk graduated in March 2026 from the University of Washington with a double major in Computer Science & Systems and Mathematics. It has two jobs:
 1. Get Buruk hired.
 2. Be a showcase that proves craft, passion, and willingness to put time into the work.
 

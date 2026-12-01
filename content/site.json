@@ -8,8 +8,8 @@
   "profile": {
     "name": "Buruk Yimesgen",
     "tagline": "Software Engineer / Salesforce Developer / Data Scientist",
-    "bio": "I'm a recent Computer Science & Systems and Mathematics double major graduate from the University of Washington (June 2026, 3.6 GPA). My work spans Salesforce/CRM development, full stack engineering, and data science, including research in quantum computing and NASA GRACE climate data. I'm looking for entry-level Software Engineer, Data Science, or Salesforce/CRM Developer roles.",
-    "intro": "Recent University of Washington Computer Science & Mathematics graduate working across Salesforce/CRM, full stack, and data science. Looking for entry-level Software Engineer, Data Science, or Salesforce/CRM Developer roles.",
+    "bio": "I'm a recent Computer Science & Systems and Mathematics double major graduate from the University of Washington (March 2026, 3.6 GPA). I have done extensive work in Salesforce/CRM development, several full stack projects, a few research projects spanning math and computer science topics, and I've also started my own freelance business called BK Web Studios, where I build websites for small businesses in multiple countries. I'm in the search for entry-level Software Engineer, Data Science, Web Development, or Salesforce/CRM Developer roles.",
+    "intro": "Recent University of Washington Computer Science & Mathematics graduate with experience in Salesforce/CRM, full stack, data science, and founder of a small web development business. Looking for entry-level Software Engineer, Data Science, Salesforce/CRM Developer, or Web Developer roles.",
     "email": "burukyimesgen@gmail.com",
     "github": "https://github.com/buruky",
     "linkedin": "https://www.linkedin.com/in/Buruk-Yimesgen/",
@@ -27,7 +27,7 @@
     "degree": "B.S., Computer Science & Systems and Mathematics (double major)",
     "gpa": "3.6",
     "honors": "Dean's List",
-    "graduation": "June 2026"
+    "graduation": "March 2026"
   },
   "experience": [
     {
@@ -655,7 +655,7 @@
           "id": "asmara",
           "label": "where it starts",
           "title": "Asmara, Eritrea",
-          "line": "I was born in Asmara, Eritrea, and came to America when I was young. My name, ብሩኽ, means \"blessed\" in Tigrinya.",
+          "line": "I was born in Asmara, Eritrea, and as a young kid migrated to Seattle, Washington with my family. My name, ብሩኽ (bi-ruh-kh), means \"blessed\" in Tigrinya.",
           "image": "images/about/asmara-harnet-avenue.jpg",
           "position": "50% 50%",
           "glow": "#f0a838",
@@ -665,7 +665,7 @@
           "id": "running-start",
           "label": "the first hard lesson",
           "title": "Running Start",
-          "line": "School always came easy, so I jumped into Running Start expecting more of the same. It caught me off guard, and it taught me that being smart and doing the work aren't the same thing.",
+          "line": "All throughout grade school I never really struggled with school. I would do the bare minimum and would still excel in classes. This changed once I started my high school's Running Start program, which allowed me to work on my AA degree at the local community college along with my high school degree.\n\nI was humbled realizing the classes I took needed more than common sense; they needed time and practice. Consequently, I began to fall behind due to the fact that I did not build those skills before, which led to me struggling to learn how to study properly and beating myself up over the failure. Which led to a difficult change of mindset going into university.",
           "image": "images/about/desk-at-night.jpg",
           "position": "55% 45%",
           "glow": "#e8b04a"
@@ -674,7 +674,7 @@
           "id": "pick-another-field",
           "label": "where it almost stopped",
           "title": "\"Pick another field\"",
-          "line": "I wanted to study computer science. My GPA said otherwise, and advisors told me to pick something else.",
+          "line": "Due to my failures in Running Start, my GPA was not very strong. As I worked on the prerequisites for Computer Science my GPA slowly rose, but not to a point that could get me into the major. I talked to my advisor for some help with planning my next few semesters, but to my dismay my advisor insisted that the major is very hard to get into with my current situation and pushed for me to focus on picking another major.\n\nI was bothered by that and took it as a personal challenge, because I knew what I wanted and didn't want the difficulty to stop me. I left that office and made a plan for myself. For the next few months I knew I needed to put my head down and work hard.",
           "image": "images/about/empty-hallway.jpg",
           "position": "50% 60%",
           "glow": "#c97b3c"
@@ -682,8 +682,8 @@
         {
           "id": "leap",
           "label": "where it changed",
-          "title": "The leap",
-          "line": "I didn't switch. I retook the prerequisites, fell in love with math along the way, and came out with two majors: Computer Science and Mathematics at the University of Washington. 3.6 GPA, Dean's List, class of 2026.",
+          "title": "I picked two",
+          "line": "With my new goal in mind I continued through my prerequisites, most of them math classes, given Computer Science is a very math-heavy degree. While I retook all of those classes that I lazily went through during Running Start, I began to fall in love with math. With a bit of convincing from the math faculty, I set up a meeting with the Mathematics advisor to apply for a double major. Conscious of the fact that I would face another wave of discouragement, I stood strong on my decision and got into both majors sophomore year of college.\n\nI continued with the momentum I built over the past few years and ended up bringing my poor Running Start GPA up to a 3.6 and graduated in March 2026.",
           "image": "images/about/uw-quad-blossoms.jpg",
           "position": "50% 45%",
           "glow": "#8a6bff"
@@ -692,7 +692,7 @@
           "id": "nonprofits",
           "label": "the first real work",
           "title": "Building for people",
-          "line": "I freelanced for nonprofits. The biggest was a case management app for Eritrean Community Connections. I built it twice, and now 10 staff use it every day.",
+          "line": "Post college was an interesting time with the rise of AI and the mess that was the job market. With the help of a mentor, I decided to reach out to a local nonprofit. ECC (Eritrean Community Connections) was the business I reached out to. They told me they were in dire need of a case management app but didn't have the technical expertise to get it up and running; they only had a Salesforce Nonprofit Success Pack (NPSP).\n\nOver the next 6 months, with plenty of mistakes that led to learning opportunities, I delivered an app for them that streamlined their case process and led to them having an increase in production, which will help with their future grant application process.",
           "image": "images/about/light-work.jpg",
           "position": "80% 55%",
           "glow": "#4f8cff"
@@ -701,7 +701,7 @@
           "id": "bkws",
           "label": "now",
           "title": "BK Web Studios",
-          "line": "Freelancing turned into a studio of my own. BK Web Studios designs and builds websites for small businesses.",
+          "line": "That freelancing experience opened my eyes to building for people. I did a bit of research on web development and what niches weren't covered, and I found that Adult Family Homes were a huge industry and a big gap in self-advertising. From here I started asking and calling around to local AFHs asking if they needed a website. Once I got a few, I realized that I found something I enjoyed and started my own business called BK Web Studios, where I build websites for small businesses with a focus on Adult Family Homes.\n\nOver the past few months my clientele has grown, and I hope to continue on this upward trend.",
           "image": "images/about/dressed-up.jpg",
           "position": "50% 30%",
           "glow": "#e0803c"
@@ -725,7 +725,7 @@
           {
             "id": "basketball",
             "title": "Basketball",
-            "line": "Always down for a game.",
+            "line": "I love to play and also keep up with the NBA (SuperSonics, please come back).",
             "image": "images/about/hobby-hoop.jpg",
             "position": "60% 45%"
           },
@@ -752,12 +752,13 @@
     },
     "contactPage": {
       "kicker": "Contact · Seattle, WA",
-      "title": "Say hi.",
+      "title": "Contact me.",
       "body": "Open to entry-level roles. Email is the fastest way to reach me.",
       "openTo": [
         "Software Engineer",
         "Data Science",
-        "Salesforce / CRM Developer"
+        "Salesforce / CRM Developer",
+        "Web Developer"
       ],
       "closing": "Thanks for coming.",
       "replay": "Start the day again"
