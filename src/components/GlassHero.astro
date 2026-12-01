@@ -342,6 +342,7 @@ const TOPICS = [
     document.addEventListener("bk:night", (e) => { nightT = (e as CustomEvent).detail.on ? 1 : 0; }, on);
     const setBg = (t: number) => { bgLevel = t; };
     let imgAspect = 1.5;
+    let ksDirty = true; // the pond changed size: the floating photo is re-placed on the next frame (see ksLayout)
     let photoReady = false; // the page transition waits for this, so the cover never opens onto a black scene
     {
       const img = new Image();
@@ -425,7 +426,7 @@ const TOPICS = [
     const halfH = () => Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
     function fitBackground() {
       const dist = camera.position.z - BG_Z, h = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * dist * 1.08, w = h * camera.aspect;
-      const sw = Math.max(w, h * imgAspect); bg.scale.set(sw, sw / imgAspect, 1);
+      const sw = Math.max(w, h * imgAspect); bg.scale.set(sw, sw / imgAspect, 1); bg.updateMatrixWorld(); ksDirty = true;
       const aspect = bg.scale.x / bg.scale.y, simH = Math.max(64, Math.round(SIM_W / aspect));
       if (simH !== SIM_H) { SIM_H = simH; rtA.setSize(SIM_W, SIM_H); rtB.setSize(SIM_W, SIM_H); }
       (simMat.uniforms.texel.value as THREE.Vector2).set(1 / SIM_W, 1 / SIM_H); (bgMat.uniforms.texel.value as THREE.Vector2).set(1 / SIM_W, 1 / SIM_H);
@@ -701,11 +702,11 @@ const TOPICS = [
     let ksReady = false, ksDragging = false;
     function ksLayout() {
       if (!ks || !ksReady) return;
+      ksDirty = false;
       const A = bg.scale.x / bg.scale.y, visH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (camera.position.z - BG_Z);
       ks.layout(A, (fx, fy) => { const uv = toUV(fx * W, fy * H); return uv ? { x: uv.x * A, y: uv.y } : null; }, visH / H / bg.scale.y, W < 640);
     }
     ks?.ready.then(() => { ksReady = true; ksLayout(); });
-    addEventListener("resize", () => ksLayout(), on);
     addEventListener("pointermove", (e) => {
       if (!ks || !atGate) return;
       const uv = toUV(e.clientX, e.clientY); if (!uv) return;
@@ -779,7 +780,8 @@ const TOPICS = [
       if (document.hidden) return;
       if (atGate) {
         // styles arrived late: size up properly, and re-place the floating photo too (it was laid out on the wrong size)
-        if (canvas.clientWidth !== W || canvas.clientHeight !== H) { layout(); ksLayout(); }
+        if (canvas.clientWidth !== W || canvas.clientHeight !== H) layout();
+        if (ksDirty) ksLayout(); // every pond resize (window, late styles, the photo arriving, a quality step) re-places it
         placeHello();
       }
       const heroH = root.offsetHeight || H;

@@ -17,6 +17,8 @@ type Piece = {
   def: Def; group: THREE.Group; mat: THREE.MeshBasicMaterial; shadowMat: THREE.MeshBasicMaterial;
   x: number; y: number; vx: number; vy: number; rot: number; vr: number; base: number; w: number; h: number;
   seed: number; hit: Set<number>; sink: number; lastWake: number;
+  /** picked up by the visitor: from then on it stays where they left it instead of snapping back to its screen spot */
+  touched: boolean;
 };
 export type PondDrop = { u: number; v: number; s: number; step0: number; id: number };
 export type PondContext = { drops: PondDrop[]; simStep: number; speed: number; simW: number; simH: number; ripple: (u: number, v: number, s: number, r: number) => void };
@@ -70,7 +72,7 @@ export function createKeepsakes(photos: Record<string, string>, variant: Keepsak
   const scene = new THREE.Scene();
   const cam = new THREE.OrthographicCamera(0, 1.6, 1, 0, -10, 10);
   let rt = new THREE.WebGLRenderTarget(2048, 1280, { depthBuffer: false });
-  let A = 1.6, placed = false, visible = true, leaving = false, leaveT = 0, time = 0;
+  let A = 1.6, visible = true, leaving = false, leaveT = 0, time = 0;
   const box = { x0: 0, x1: 1.6, y0: 0, y1: 1 }; // the part of the pond that's on screen
   let grabbed: Piece | null = null, gx = 0, gy = 0, ox = 0, oy = 0;
   const pieces: Piece[] = [];
@@ -105,7 +107,7 @@ export function createKeepsakes(photos: Record<string, string>, variant: Keepsak
       shadow.name = "shadow";
       const body = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat); body.name = "body"; body.visible = !def.solid;
       group.add(shadow, body); scene.add(group); group.renderOrder = i;
-      pieces.push({ def, group, mat, shadowMat, x: 0, y: 0, vx: 0, vy: 0, rot: def.rot, vr: 0, base: def.rot, w: 0, h: 0, seed: Math.random() * 100, hit: new Set(), sink: 0, lastWake: 0 });
+      pieces.push({ def, group, mat, shadowMat, x: 0, y: 0, vx: 0, vy: 0, rot: def.rot, vr: 0, base: def.rot, w: 0, h: 0, seed: Math.random() * 100, hit: new Set(), sink: 0, lastWake: 0, touched: false });
     });
   })();
 
@@ -114,16 +116,18 @@ export function createKeepsakes(photos: Record<string, string>, variant: Keepsak
     const tl = toPond(0, 0), br = toPond(1, 1);
     if (tl && br) { box.x0 = Math.min(tl.x, br.x); box.x1 = Math.max(tl.x, br.x); box.y0 = Math.min(tl.y, br.y); box.y1 = Math.max(tl.y, br.y); }
     if (Math.abs(aspect - A) > 1e-4 || !rt) {
+      pieces.forEach((p) => { if (p.touched) p.x *= aspect / A; }); // keep a moved print at the same spot across the pond
       A = aspect; cam.right = A; cam.updateProjectionMatrix();
       rt.setSize(2048, Math.max(256, Math.round(2048 / A)));
     }
     pieces.forEach((p) => {
       const wpx = p.def.widthPx * (narrow ? 0.62 : 1);
       p.w = wpx * pxToPond; p.h = p.w * (p.def.h / p.def.w);
-      if (!placed) { const at = toPond(p.def.screen[0], p.def.screen[1]); if (at) { p.x = at.x; p.y = at.y; } }
+      // Re-placed from its screen spot on every layout until it's picked up, so a layout made on stale sizes (photo not
+      // loaded yet, styles late) can't leave it stuck in the wrong place.
+      if (!p.touched) { const at = toPond(p.def.screen[0], p.def.screen[1]); if (at) { p.x = at.x; p.y = at.y; p.vx = p.vy = 0; } }
       p.group.children.forEach((m) => { if (m.name === "body") m.scale.set(p.w, p.h, 1); else m.scale.set(p.w * 1.24, p.h + p.w * 0.24, 1); });
     });
-    if (pieces.length) placed = true;
   }
 
   function pick(u: number, v: number) {
@@ -145,7 +149,7 @@ export function createKeepsakes(photos: Record<string, string>, variant: Keepsak
     grab(u: number, v: number) {
       if (leaving) return false;
       const p = pick(u, v); if (!p) return false;
-      grabbed = p; gx = u * A; gy = v; ox = p.x - gx; oy = p.y - gy; p.vx = p.vy = 0;
+      grabbed = p; p.touched = true; gx = u * A; gy = v; ox = p.x - gx; oy = p.y - gy; p.vx = p.vy = 0;
       pieces.splice(pieces.indexOf(p), 1); pieces.push(p); pieces.forEach((q, i) => (q.group.renderOrder = i)); // to the top
       return true;
     },
