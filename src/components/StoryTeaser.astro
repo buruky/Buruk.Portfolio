@@ -4,7 +4,7 @@
 // behind its card. The thread draws as you scroll and keeps going past the last card: the story isn't finished.
 // Copy is a draft; the real chapters are written in step 4.1. Photo credits: content/media/CREDITS.md.
 import { Image } from "astro:assets";
-import { ERITREA } from "@/lib/eritrea";
+import { AFRICA } from "@/lib/africa";
 import asmara from "@content/media/images/about/asmara-harnet-avenue.jpg";
 import campus from "@content/media/images/about/uw-tacoma-campus.jpg"; // Seattle itself is the hero's horizon
 import suit from "@content/media/images/about/dressed-up.jpg";
@@ -43,26 +43,29 @@ const CHAPTERS = chapters.map((c, i) => ({ ...c, tilt: c.tilt ?? TILTS[i % TILTS
   <ol class="chapters">
     {CHAPTERS.map((c, i) => (
       <li class={`chapter ${i % 2 ? "right" : "left"}`} data-stop style={`--glow: ${c.glow}; --tilt: ${c.tilt}deg`}>
-        <div class="card-wrap" data-anchor>
-          <div class="card" data-gloss="6">
-            <Image src={c.img} alt="" widths={[360, 540, 720]} sizes="(max-width: 700px) 70vw, 340px" style={`object-position: ${c.pos}`} />
-            {c.caption && (
-              <div class="caption" aria-hidden="true">
-                <span class="cap-geez" lang="ti">ኣስመራ</span>
-                <span class="cap-coords">15.33° N · 38.93° E</span>
-              </div>
-            )}
+        {c.id === "asmara" ? (
+          // Asmara: the same map of Africa as the About page, Eritrea lit, a pin on the city, in place of a photo
+          <div class="card-wrap africa" data-anchor>
+            <svg viewBox={`-20 -20 ${AFRICA.width + 40} ${AFRICA.height + 40}`} role="img" aria-label="Map of Africa with Eritrea marked">
+              {AFRICA.countries.map((d) => <path class="land" d={d} />)}
+              <path class="eri" d={AFRICA.eritrea} />
+              <g transform={`translate(${AFRICA.asmara.x} ${AFRICA.asmara.y})`}>
+                <circle class="halo" r="46" />
+                <circle class="pulse" r="9" />
+                <circle class="dot" r="9" />
+              </g>
+            </svg>
+            <span class="tag" style={`left:${((AFRICA.asmara.x + 90) / (AFRICA.width + 40)) * 100}%; top:${((AFRICA.asmara.y - 92) / (AFRICA.height + 40)) * 100}%`}>
+              <span class="cap-geez" lang="ti">ኤርትራ</span>
+              <span class="cap-coords">Eritrea · Asmara</span>
+            </span>
           </div>
-        </div>
-        {c.id === "asmara" && (
-          <svg class="map" viewBox={`-40 -40 ${ERITREA.width + 80} ${ERITREA.height + 80}`} aria-hidden="true">
-            {ERITREA.paths.map((d) => <path class="land" d={d} pathLength="1" />)}
-            <g class="pin" transform={`translate(${ERITREA.asmara.x} ${ERITREA.asmara.y})`}>
-              <circle class="pulse" r="14" />
-              <circle class="dot" r="11" />
-              <text class="pin-label" x="26" y="9">ASMARA</text>
-            </g>
-          </svg>
+        ) : (
+          <div class="card-wrap" data-anchor>
+            <div class="card" data-gloss="6">
+              <Image src={c.img} alt="" widths={[360, 540, 720]} sizes="(max-width: 700px) 70vw, 340px" style={`object-position: ${c.pos}`} />
+            </div>
+          </div>
         )}
         <div class="text">
           <span class="label">{c.label}</span>
@@ -259,25 +262,20 @@ const CHAPTERS = chapters.map((c, i) => ({ ...c, tilt: c.tilt ?? TILTS[i % TILTS
   .chapters { list-style: none; margin: 0 auto; padding: 0; max-width: 1100px; position: relative; z-index: 1; }
   .chapter { position: relative; display: flex; align-items: center; gap: clamp(24px, 4vw, 64px); }
 
-  /* Asmara: a line drawing of Eritrea in the space to the right, with a pin on the city.
-     The coastline draws itself as the chapter scrolls in (drawn in full without scroll-driven animation support). */
-  .map {
-    position: absolute; z-index: -1; right: 0; top: 50%; translate: 0 -62%;
-    width: clamp(240px, 24vw, 380px); height: auto; overflow: visible; pointer-events: none;
-  }
-  .land { fill: rgb(238 246 228 / 0.05); stroke: rgb(238 246 228 / 0.42); stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-  .dot { fill: var(--thread); stroke: #2f5d3a; stroke-width: 4; }
-  .pulse { fill: none; stroke: var(--thread); stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: pulse 2.4s var(--ease-out) infinite; }
-  @keyframes pulse { from { scale: 1; opacity: 0.9; } to { scale: 3.4; opacity: 0; } }
-  .pin-label { font: 500 30px var(--font-mono); letter-spacing: 0.14em; fill: var(--world-fg); opacity: 0.85; }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .land { stroke-dasharray: 1; animation: coast linear both; animation-timeline: view(); animation-range: entry 0% cover 32%; }
-      .pin { animation: pin-in linear both; animation-timeline: view(); animation-range: cover 26% cover 34%; }
-    }
-  }
-  @keyframes coast { from { stroke-dashoffset: 1; fill-opacity: 0; } to { stroke-dashoffset: 0; fill-opacity: 1; } }
-  @keyframes pin-in { from { opacity: 0; } to { opacity: 1; } }
+  /* Asmara: the map of Africa (as on About) instead of a photo card. Eritrea fills red and the pin pulses once the
+     thread reaches it. No glow card behind it: the map sits straight on the page. */
+  .card-wrap.africa { rotate: 0deg; }
+  .card-wrap.africa::before { display: none; }
+  .africa svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .land { fill: rgb(255 255 255 / 0.08); stroke: color-mix(in srgb, var(--world-fg) 35%, transparent); stroke-width: 0.8; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+  .eri { fill: rgb(255 255 255 / 0.1); stroke: var(--thread); stroke-width: 1.5; vector-effect: non-scaling-stroke; transition: fill 900ms ease 300ms; }
+  .lit .eri { fill: var(--thread); }
+  .dot { fill: #fff; stroke: var(--thread); stroke-width: 3; }
+  .halo { fill: rgb(255 74 61 / 0.3); filter: blur(10px); }
+  .pulse { fill: none; stroke: #fff; stroke-width: 2.5; transform-box: fill-box; transform-origin: center; opacity: 0; }
+  .lit .pulse { animation: pulse 2.6s var(--ease-out) 0.8s infinite; }
+  @keyframes pulse { from { scale: 1; opacity: 0.9; } to { scale: 4; opacity: 0; } }
+  .tag { position: absolute; display: grid; gap: 2px; white-space: nowrap; translate: 0 -100%; color: var(--world-fg); }
   .chapter.right { flex-direction: row-reverse; }
   .chapter + .chapter { margin-top: clamp(32px, 6vh, 64px); }
   @media (min-width: 900px) { .chapter + .chapter { margin-top: -90px; } }
@@ -309,14 +307,8 @@ const CHAPTERS = chapters.map((c, i) => ({ ...c, tilt: c.tilt ?? TILTS[i % TILTS
     transition: opacity 600ms var(--ease-out), translate 900ms var(--ease-out), rotate 1100ms cubic-bezier(0.34, 1.4, 0.64, 1);
   }
 
-  /* Asmara: the city's name in Ge'ez over the photo, on a warm fade */
-  .caption {
-    position: absolute; inset: auto 0 0; z-index: 1; display: flex; flex-direction: column; gap: 4px; padding: 48px 20px 18px;
-    background: linear-gradient(to top, rgb(40 18 4 / 0.75), transparent);
-    color: #fff4e0;
-  }
-  .cap-geez { font-family: var(--font-geez); font-size: clamp(36px, 4.4vw, 52px); line-height: 1; text-shadow: 0 2px 12px rgb(0 0 0 / 0.4); }
-  .cap-coords { font: 500 11px var(--font-mono); letter-spacing: 0.1em; opacity: 0.85; }
+  .cap-geez { font-family: var(--font-geez); font-size: clamp(30px, 3vw, 42px); line-height: 1; }
+  .cap-coords { font: 500 10.5px var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.8; }
 
   /* The unwritten chapter: the photo tears sideways every few seconds */
   .glitchy :global(.tear) {
@@ -356,10 +348,10 @@ const CHAPTERS = chapters.map((c, i) => ({ ...c, tilt: c.tilt ?? TILTS[i % TILTS
 
   /* Phones: one column, cards alternate a little left and right so the thread still winds */
   @media (max-width: 700px) {
-    .map { display: none; } /* phones: too small to read under the stacked card and text */
     .chapter, .chapter.right { flex-direction: column; align-items: flex-start; gap: 20px; }
     .chapter.right { align-items: flex-end; }
     .card-wrap { width: min(70vw, 300px); }
+    .tag { position: static; translate: none; margin-top: 10px; } /* under the map: beside it runs off a phone */
     .text, .right .text { max-width: none; }
   }
   @media (prefers-reduced-motion: reduce) {
