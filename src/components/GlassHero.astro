@@ -52,6 +52,9 @@ const TOPICS = [
   } catch (e) {}
 </script>}
 
+<!-- the script below draws the photo: fetch it while the 3D code is still arriving -->
+<link rel="preload" as="image" href={photo.src} />
+
 <section class:list={["gh", { page: !isHome }]} id="glass-hero" data-glass-scene data-section={section} data-photo={photo.src} data-photos={isHome ? JSON.stringify(keepsakePhotos) : undefined} data-deep={deep.join(",")} data-soft={soft} aria-labelledby="gh-title">
   <canvas class="gl" data-gl aria-hidden="true"></canvas>
   <div class="shade" aria-hidden="true"></div>
@@ -106,6 +109,7 @@ const TOPICS = [
   type Letter = {
     pivot: THREE.Group; mesh: THREE.Mesh; geos: THREE.BufferGeometry[]; t: number; form: number; homeX: number;
     angle: number; vel: number; mode: "idle" | "cycle" | "lock"; bump: number; flash: number; lastTick: number;
+    make: (i: number) => THREE.BufferGeometry; // builds a vowel form the first time it is needed
     fy: number; fvy: number; hit: Set<number>; // floating on the water: offset, speed, ripples already felt
     mat: THREE.MeshPhysicalMaterial; glint: number; // its own glass (tinted with its flag colour at the gate), and a passing glint
   };
@@ -123,6 +127,8 @@ const TOPICS = [
     const on = { signal: ac.signal } as const;
     const $ = <T extends Element>(sel: string) => root.querySelector<T>(sel)!;
     const canvas = $<HTMLCanvasElement>("[data-gl]");
+
+    let finished = false; // finishIntro() has run (up here because the no-WebGL path calls it early)
 
     /* ---------------- "I build ___" ---------------- */
     // (page mode has no "I build" line: word and topics are missing, and everything below becomes a no-op)
@@ -392,11 +398,15 @@ const TOPICS = [
     const TRACK = SIZE * 0.1;
     let rowW = 1, rowH = 1, pen = 0;
     const built = data.families.map((fam) => {
-      const geos = fam.forms.map((f, i) => extrude(f.d, i !== fam.t));
-      const ref = geos[fam.t]; ref.computeBoundingBox();
+      // Only the form in the name is built up front. The other six are for the intro alone, so they wait (see warmForms).
+      const geos: THREE.BufferGeometry[] = [];
+      const ref = extrude(fam.forms[fam.t].d, false); ref.computeBoundingBox();
       const c = new THREE.Vector3(); ref.boundingBox!.getCenter(c);
-      geos.forEach((g) => { g.computeBoundingBox(); const bx = new THREE.Vector3(); g.boundingBox!.getCenter(bx); g.translate(-bx.x, -c.y, -c.z); g.computeVertexNormals(); });
-      return { geos, t: fam.t, lat: fam.lat, offset: c.x, adv: fam.forms[fam.t].adv * k, h: ref.boundingBox!.max.y - ref.boundingBox!.min.y };
+      const h = ref.boundingBox!.max.y - ref.boundingBox!.min.y;
+      const centre = (g: THREE.BufferGeometry) => { g.computeBoundingBox(); const bx = new THREE.Vector3(); g.boundingBox!.getCenter(bx); g.translate(-bx.x, -c.y, -c.z); g.computeVertexNormals(); return g; };
+      geos[fam.t] = centre(ref);
+      const make = (i: number) => (geos[i] ??= centre(extrude(fam.forms[i].d, true)));
+      return { geos, make, t: fam.t, lat: fam.lat, offset: c.x, adv: fam.forms[fam.t].adv * k, h };
     });
     rowW = built.reduce((s, b) => s + b.adv, 0) + TRACK * (built.length - 1);
     rowH = Math.max(...built.map((b) => b.h));
@@ -405,10 +415,16 @@ const TOPICS = [
     built.forEach((b, i) => {
       const mat = glass.clone(), mesh = new THREE.Mesh(b.geos[b.t], mat), pivot = new THREE.Group(); pivot.add(mesh);
       pivot.position.x = pen + b.offset; pen += b.adv + TRACK; name.add(pivot);
-      letters.push({ pivot, mesh, geos: b.geos, t: b.t, form: b.t, homeX: pivot.position.x, angle: (i - 1) * 0.3, vel: 0.25, mode: "idle", bump: 0, flash: 0, lastTick: 0, fy: 0, fvy: 0, hit: new Set(), mat, glint: 0 });
+      letters.push({ pivot, mesh, geos: b.geos, make: b.make, t: b.t, form: b.t, homeX: pivot.position.x, angle: (i - 1) * 0.3, vel: 0.25, mode: "idle", bump: 0, flash: 0, lastTick: 0, fy: 0, fvy: 0, hit: new Set(), mat, glint: 0 });
       const el = document.createElement("span"); el.className = "syl"; el.textContent = b.lat; $<HTMLElement>("[data-syls]").append(el); sylEls.push(el);
     });
-    const setForm = (l: Letter, i: number) => { l.form = i; l.mesh.geometry = l.geos[i]; };
+    const setForm = (l: Letter, i: number) => { l.form = i; l.mesh.geometry = l.make(i); };
+    // While the visitor is at the gate, build the intro's forms one at a time between frames, so entering doesn't stutter.
+    if (firstVisit && !reduce) {
+      const todo = letters.flatMap((l) => data.families[0].forms.map((_, i) => () => l.make(i)));
+      const warmForms = () => { if (ac.signal.aborted || !todo.length) return; todo.shift()!(); window.setTimeout(warmForms, 30); };
+      document.addEventListener("bk:glass-ready", warmForms, { once: true, signal: ac.signal });
+    }
 
     /* ---------------- the Latin name, on planes behind the glass ---------------- */
     function textPlane(text: string, worldH: number) {
@@ -589,7 +605,6 @@ const TOPICS = [
     }
 
     // Hands the page back: scrolling, header, the cover, the "I build" cycle. Safe to call more than once.
-    let finished = false;
     function finishIntro(animated: boolean) {
       if (finished) return; finished = true;
       try { sessionStorage.setItem("bk-entered", "1"); } catch { /* private mode */ }
@@ -919,7 +934,7 @@ const TOPICS = [
       run++;
       r3.setAnimationLoop(null);
       scene.traverse((o) => { if (o instanceof THREE.Mesh) { o.geometry.dispose(); const m = o.material as THREE.Material & { map?: THREE.Texture | null }; m.map?.dispose(); m.dispose(); } });
-      letters.forEach((l) => l.geos.forEach((g) => g.dispose()));
+      letters.forEach((l) => l.geos.forEach((g) => g.dispose())); // (forEach skips the ones never built)
       ks?.dispose(); letters.forEach((l) => l.mat.dispose()); rtA.dispose(); rtB.dispose(); simMat.dispose(); (bgMat.uniforms.tPhoto.value as THREE.Texture | null)?.dispose();
       envTex.dispose(); pmrem.dispose(); r3.dispose();
     });
@@ -927,13 +942,16 @@ const TOPICS = [
   }
 
   let teardown: (() => void) | null = null;
-  document.addEventListener("astro:page-load", () => {
+  const start = () => {
     const root = document.getElementById("glass-hero");
     if (!root || root.dataset.bound) return;
     root.dataset.bound = "1";
     teardown = init(root);
-  });
+  };
+  document.addEventListener("astro:page-load", start);
   document.addEventListener("astro:before-swap", () => { teardown?.(); teardown = null; });
+  // On a fresh visit astro:page-load waits for every image on the page. The glass needs none of them, so start now.
+  start();
 </script>
 
 <style>

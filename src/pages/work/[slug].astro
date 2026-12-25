@@ -23,7 +23,7 @@ const { p, next } = Astro.props as { p: Project; next: Project };
       </div>
       {p.video && (
         <div class="proof">
-          <div aria-hidden="true"><ShotCover p={p} bare clip={p.video} autoplay /></div>
+          <div aria-hidden="true"><ShotCover p={p} bare clip={p.video} autoplay sizes="(max-width: 860px) 90vw, 36vw" /></div>
           <!-- the clip opens full screen: the demo (with sound) where there is one, otherwise the clip itself (silent) -->
           <button type="button" class="fs" data-fs aria-label={p.demo ? `Watch the ${p.short} demo full screen, with sound` : `Play the ${p.short} clip full screen`}>
             <span class="fs-tag">{p.demo ? "Watch with sound" : "Full screen"} <span aria-hidden="true">⤢</span></span>

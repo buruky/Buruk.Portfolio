@@ -43,7 +43,7 @@ const FILTERS = [{ key: "all", label: "All" }, ...LANES];
               <span class="inner">
                 <span class="line">{p.line}{p.stat && <span class="stat">{p.stat}</span>}</span>
                 <span class="media">
-                  <ShotCover p={p} bare clip={p.video} />
+                  <ShotCover p={p} bare clip={p.video} sizes="380px" />
                 </span>
               </span>
             </span>
@@ -57,6 +57,9 @@ const FILTERS = [{ key: "all", label: "All" }, ...LANES];
 
 <script>
   function init() {
+    // the covers sit folded away until a row opens: fetch them quietly once the page is up, so none opens empty
+    const warm = () => document.querySelectorAll<HTMLImageElement>("[data-work-index] .sc img").forEach((im) => { im.loading = "eager"; });
+    if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1000);
     const root = document.querySelector<HTMLElement>("[data-work-index]");
     if (!root || root.dataset.bound) return;
     root.dataset.bound = "1";
