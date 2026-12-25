@@ -269,7 +269,12 @@
 
   /** Headings marked data-reveal rise line by line (motion tier: reveal). Content is visible without this. */
   function reveal() {
-    const lines = document.querySelectorAll<HTMLElement>("[data-reveal] .ln > span");
+    // Once per heading: the glass can be up (bk:intro-reveal) before the page has finished loading (astro:page-load).
+    // While the intro covers the page, wait for it.
+    if (html.classList.contains("intro-active")) return;
+    const heads = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]:not([data-revealed])"));
+    heads.forEach((h) => { h.dataset.revealed = ""; });
+    const lines = heads.flatMap((h) => Array.from(h.querySelectorAll<HTMLElement>(".ln > span")));
     lines.forEach((el, i) => {
       if (reduce()) { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "ease" }); return; }
       el.animate([{ transform: "translateY(105%)" }, { transform: "translateY(0)" }], { duration: 700, delay: i * 40, easing: EO, fill: "backwards" });

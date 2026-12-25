@@ -2,4 +2,19 @@
 @import "@fontsource-variable/anybody/standard.css";        /* display: width 50–150, weight 100–900 */
 @import "@fontsource-variable/hanken-grotesk/wght.css";     /* body */
 @import "@fontsource-variable/martian-mono/standard.css";   /* small labels, numbers */
-@import "@fontsource/abyssinica-sil/ethiopic-400.css";      /* Ge'ez: ብሩኽ */
+
+/* Ge'ez: Abyssinica SIL. The site only writes ብሩኽ and ኤርትራ, so those 7 letters come from a 2 KB cut of the font.
+   Any other Ge'ez letter still works: the browser then fetches the full 73 KB file. To add letters to the small file:
+   pyftsubset node_modules/@fontsource/abyssinica-sil/files/abyssinica-sil-ethiopic-400-normal.woff2 \
+     --text="ብሩኽኤርትራ" --flavor=woff2 --output-file=src/assets/fonts/abyssinica-sil-used.woff2
+   and add them to the second unicode-range. */
+@font-face {
+  font-family: "Abyssinica SIL"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("@fontsource/abyssinica-sil/files/abyssinica-sil-ethiopic-400-normal.woff2") format("woff2");
+  unicode-range: U+1200-139F, U+2D80-2DDF, U+AB00-AB2F;
+}
+@font-face {
+  font-family: "Abyssinica SIL"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url("../assets/fonts/abyssinica-sil-used.woff2") format("woff2");
+  unicode-range: U+1229, U+122B, U+122D, U+1265, U+1275, U+12A4, U+12BD;
+}

@@ -3,13 +3,16 @@
 // page's own colour, no background and no frame. Printer's crop marks and a registration target hold it like a proof
 // sheet; the site's mono labels sit around it. Sized in cqi (1% of the cover's width) so one cover reads the same from
 // a phone thumb to a hero. MOCKUP: shown at /covers-preview, not wired into any page yet.
+import { Image } from "astro:assets";
 import type { Project } from "@/lib/projects";
 
 // bare: just the proof, as big as the cover allows (the Work row already shows the labels and name).
 // clip: the project's looping clip, played inside the same proof box as the screenshot so nothing changes size.
 // autoplay: the clip plays from the start, over the screenshot (the project page hero).
-interface Props { p: Project; bare?: boolean; clip?: string; autoplay?: boolean }
-const { p, bare = false, clip, autoplay = false } = Astro.props;
+// sizes: how wide the screenshot is drawn, so the browser fetches one that fits.
+// autoplay covers are on screen from the start, so their screenshot loads right away; the rest load as they come near.
+interface Props { p: Project; bare?: boolean; clip?: string; autoplay?: boolean; sizes?: string }
+const { p, bare = false, clip, autoplay = false, sizes = "100vw" } = Astro.props;
 
 // The mark: a real logo once there is one; until then the shortest name people would say.
 const MARK: Record<string, string> = {
@@ -31,10 +34,10 @@ const shot = p.img;
 const wide = !!shot && shot.width / shot.height > 1.75;
 const mark = MARK[p.slug] ?? p.short;
 ---
-<figure class:list={["sc", { bare, clip: !!clip, wide }]} aria-label={`${p.short} cover`}>
+<figure class:list={["sc", { bare, clip: !!clip, wide }]} aria-label={`${p.short} cover`} style={shot && `--ratio: ${shot.width / shot.height}`}>
   {shot && (
     <div class="box">
-      <img src={shot.src} width={shot.width} height={shot.height} alt="" />
+      <Image src={shot} alt="" widths={[480, 720, 1080, 1440, 2000]} sizes={sizes} quality={85} loading={autoplay ? "eager" : "lazy"} />
       {clip && <video src={clip} muted loop playsinline autoplay={autoplay} preload={autoplay ? "auto" : "none"}></video>}
       <i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i>
       <i class="reg"></i>
@@ -52,10 +55,11 @@ const mark = MARK[p.slug] ?? p.short;
   .sc { container-type: inline-size; position: relative; margin: 0; aspect-ratio: 16 / 10; color: var(--world-fg, #fff); }
   /* the proof: centred, shrink-wrapped to the screenshot, never taller than the space between the labels */
   .box { position: absolute; left: 50%; top: 17cqi; translate: -50% 0; }
-  .box img { display: block; width: auto; height: auto; max-width: 86cqi; max-height: 30cqi; box-shadow: 0 0.3cqi 1.2cqi rgb(0 0 0 / 0.18); }
+  /* sized from its shape (--ratio), not from the file, so the marks hold their place before it has loaded */
+  .box img { display: block; width: min(86cqi, 30cqi * var(--ratio)); max-width: none; height: auto; box-shadow: 0 0.3cqi 1.2cqi rgb(0 0 0 / 0.18); }
   /* bare: the proof fills the cover, leaving room for the marks */
   .bare .box { top: 50%; translate: -50% -50%; }
-  .bare .box img { max-width: 84cqi; max-height: 50cqi; }
+  .bare .box img { width: min(84cqi, 50cqi * var(--ratio)); }
   /* with a clip, the proof is the clip's 16:10 box: the screenshot fills it, and the clip fades in over it in place */
   .clip .box img { width: 80cqi; height: 50cqi; object-fit: cover; object-position: 0 0; }
   .clip.wide .box img { height: auto; } /* the whole screenshot, centred; the clip covers the same box */

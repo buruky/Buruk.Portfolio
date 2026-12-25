@@ -28,7 +28,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     {FEATURED.map((p, i) => (
       <li class="project" data-work-item>
         <a class="frame" href={p.href} tabindex="-1" aria-hidden="true">
-          <ShotCover p={p.p} bare clip={p.p.video} />
+          <ShotCover p={p.p} bare clip={p.p.video} sizes="(max-width: 860px) 90vw, 42vw" />
         </a>
         <div class="meta">
           <div class="top">
